@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Checklist VADER + POISED – Dealership After Sales API</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Inter:wght@400;500;600&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0f1117;
+    --surface: #181c27;
+    --surface2: #1e2336;
+    --border: #2a3050;
+    --accent: #5b8dee;
+    --accent2: #7c5be8;
+    --green: #3ecf8e;
+    --yellow: #f5a623;
+    --red: #e85b5b;
+    --text: #e2e8f0;
+    --text-muted: #6b7fa3;
+    --text-dim: #8899bb;
+    --mono: 'JetBrains Mono', monospace;
+    --sans: 'Inter', sans-serif;
+    --radius: 8px;
+  }
+
+  body {
+    font-family: var(--sans);
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 24px 16px 60px;
+  }
+
+  header {
+    max-width: 980px;
+    margin: 0 auto 32px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 24px;
+  }
+
+  .header-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+
+  .logo {
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.15em;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+
+  h1 { font-size: 22px; font-weight: 600; line-height: 1.2; }
+  h1 span { color: var(--text-muted); font-weight: 400; }
+
+  .progress-block { text-align: right; flex-shrink: 0; }
+  .progress-count {
+    font-family: var(--mono);
+    font-size: 28px;
+    font-weight: 600;
+    color: var(--green);
+    line-height: 1;
+  }
+  .progress-label { font-size: 11px; color: var(--text-muted); margin-top: 2px; letter-spacing: 0.05em; }
+
+  .progress-bar-wrap {
+    margin-top: 16px;
+    background: var(--surface2);
+    border-radius: 4px;
+    height: 6px;
+    overflow: hidden;
+  }
+  .progress-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--green));
+    border-radius: 4px;
+    transition: width 0.4s ease;
+    width: 0%;
+  }
+
+  .stats-wrap { margin-top: 18px; display: flex; flex-direction: column; gap: 10px; }
+  .stats-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .stats-title {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    width: 62px;
+    flex-shrink: 0;
+  }
+  .cat-stat { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--text-muted); }
+  .cat-dot { width: 8px; height: 8px; border-radius: 50%; }
+
+  .controls { display: flex; gap: 10px; margin-top: 20px; flex-wrap: wrap; align-items: center; }
+
+  .btn {
+    font-family: var(--sans);
+    font-size: 12px;
+    font-weight: 500;
+    padding: 7px 14px;
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    background: var(--surface2);
+    color: var(--text-dim);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .btn:hover { background: var(--border); color: var(--text); }
+  .btn.danger { border-color: #3a1e1e; color: var(--red); }
+  .btn.danger:hover { background: #2a1010; }
+  .btn.primary { border-color: #1a3555; color: var(--accent); }
+  .btn.primary:hover { background: #0d1e35; }
+
+  .filter-group { display: flex; gap: 6px; flex-wrap: wrap; margin-left: auto; }
+  .filter-btn {
+    font-size: 11px;
+    font-weight: 500;
+    padding: 5px 12px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--text-muted);
+    cursor: pointer;
+    font-family: var(--sans);
+    transition: all 0.15s;
+  }
+  .filter-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .filter-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+  .main { max-width: 980px; margin: 0 auto; }
+
+  .file-section {
+    margin-bottom: 16px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    transition: border-color 0.2s;
+  }
+  .file-section:hover { border-color: #3a4570; }
+
+  .file-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 18px;
+    background: var(--surface);
+    cursor: pointer;
+    user-select: none;
+    transition: background 0.15s;
+  }
+  .file-header:hover { background: var(--surface2); }
+  .file-path { font-family: var(--mono); font-size: 13px; font-weight: 600; color: var(--accent); flex: 1; }
+  .file-count { font-family: var(--mono); font-size: 11px; color: var(--text-muted); white-space: nowrap; }
+  .file-progress { font-family: var(--mono); font-size: 11px; color: var(--green); white-space: nowrap; }
+  .file-chevron { color: var(--text-muted); font-size: 12px; transition: transform 0.2s; }
+  .file-section.open .file-chevron { transform: rotate(90deg); }
+
+  .file-body { display: none; border-top: 1px solid var(--border); }
+  .file-section.open .file-body { display: block; }
+
+  .case-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--border);
+    transition: background 0.15s;
+    cursor: pointer;
+  }
+  .case-item:last-child { border-bottom: none; }
+  .case-item:hover { background: var(--surface2); }
+  .case-item.done { background: #0d1a14; }
+  .case-item.done:hover { background: #0f1f18; }
+  .case-item.hidden { display: none; }
+
+  .case-check {
+    width: 18px;
+    height: 18px;
+    border-radius: 4px;
+    border: 2px solid var(--border);
+    flex-shrink: 0;
+    margin-top: 2px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.15s;
+  }
+  .case-item.done .case-check { background: var(--green); border-color: var(--green); }
+  .case-check-tick { display: none; color: #0d1a14; font-size: 11px; font-weight: 700; }
+  .case-item.done .case-check-tick { display: block; }
+
+  .case-content { flex: 1; min-width: 0; }
+  .case-top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 5px; }
+  .case-id { font-family: var(--mono); font-size: 10px; color: var(--text-muted); flex-shrink: 0; }
+
+  .method-badge {
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 600;
+    padding: 2px 7px;
+    border-radius: 4px;
+    flex-shrink: 0;
+  }
+  .method-GET    { background: #0d2e1a; color: #3ecf8e; border: 1px solid #1a4a2e; }
+  .method-POST   { background: #1a2a0d; color: #9ecf3e; border: 1px solid #2e4a1a; }
+  .method-PUT    { background: #2a1a0d; color: #cfac3e; border: 1px solid #4a2e1a; }
+  .method-DELETE { background: #2a0d0d; color: #cf5b5b; border: 1px solid #4a1a1a; }
+  .method-PATCH  { background: #1a0d2a; color: #a05bcf; border: 1px solid #2e1a4a; }
+  .method-OTHER  { background: #1a1a2a; color: #7b8ec4; border: 1px solid #2a2a4a; }
+
+  .heur-badge {
+    font-size: 10px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 10px;
+    flex-shrink: 0;
+    font-family: var(--mono);
+  }
+  .vader-V { background: #0d1e35; color: #5b8dee; border: 1px solid #1a3555; }
+  .vader-A { background: #2a1a0a; color: #e8a85b; border: 1px solid #4a2a10; }
+  .vader-D { background: #0a1a2a; color: #5bc8e8; border: 1px solid #103a4a; }
+  .vader-E { background: #2a0a0a; color: #e85b5b; border: 1px solid #4a1010; }
+  .vader-R { background: #0a2a0a; color: #5be888; border: 1px solid #104a20; }
+
+  .poised-P { background: #1a0d2a; color: #a37cf0; border: 1px solid #2e1a4a; }
+  .poised-O { background: #240d2a; color: #c77cf0; border: 1px solid #3d1a4a; }
+  .poised-I { background: #0a2a26; color: #5be8d4; border: 1px solid #104a42; }
+  .poised-S { background: #2a0d1c; color: #e87ca8; border: 1px solid #4a1a30; }
+  .poised-E { background: #2a170d; color: #e8975b; border: 1px solid #4a2a1a; }
+  .poised-D { background: #1c2a0d; color: #a8e87c; border: 1px solid #304a1a; }
+
+  .pend-badge {
+    font-size: 10px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 10px;
+    background: #2a220a;
+    color: var(--yellow);
+    border: 1px solid #4a3a10;
+    flex-shrink: 0;
+  }
+
+  .case-title { font-size: 13px; font-weight: 500; color: var(--text); line-height: 1.4; }
+  .case-item.done .case-title { color: var(--text-muted); text-decoration: line-through; }
+
+  .case-details {
+    display: none;
+    margin-top: 10px;
+    padding: 12px;
+    background: var(--bg);
+    border-radius: 6px;
+    border: 1px solid var(--border);
+  }
+  .case-item.expanded .case-details { display: block; }
+
+  .detail-row {
+    display: grid;
+    grid-template-columns: 104px 1fr;
+    gap: 6px 12px;
+    margin-bottom: 8px;
+    align-items: start;
+  }
+  .detail-row:last-child { margin-bottom: 0; }
+  .detail-label {
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    padding-top: 1px;
+  }
+  .detail-value { font-size: 12px; color: var(--text-dim); line-height: 1.5; }
+  .detail-value code {
+    font-family: var(--mono);
+    font-size: 11px;
+    background: var(--surface2);
+    padding: 2px 6px;
+    border-radius: 4px;
+    color: var(--accent);
+    display: inline-block;
+  }
+  .detail-value.warn { color: var(--yellow); }
+
+  .result-input {
+    width: 100%;
+    min-height: 44px;
+    resize: vertical;
+    font-family: var(--sans);
+    font-size: 12px;
+    line-height: 1.5;
+    color: var(--text);
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 7px 9px;
+    transition: border-color 0.15s;
+  }
+  .result-input:focus { outline: none; border-color: var(--accent); }
+  .result-input::placeholder { color: var(--text-muted); }
+
+  .verdict-group { display: flex; gap: 6px; flex-wrap: wrap; }
+  .verdict-btn {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 4px 12px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--text-muted);
+    cursor: pointer;
+    font-family: var(--sans);
+  }
+  .verdict-btn:hover { border-color: var(--text-dim); color: var(--text); }
+  .verdict-btn.sel-passou { background: #0d2e1a; border-color: #1a4a2e; color: var(--green); }
+  .verdict-btn.sel-falhou { background: #2a0d0d; border-color: #4a1a1a; color: var(--red); }
+  .verdict-btn.sel-lacuna { background: #2a220a; border-color: #4a3a10; color: var(--yellow); }
+  .verdict-btn.sel-bloqueado { background: #1a1a2a; border-color: #2a2a4a; color: var(--text-dim); }
+
+  .result-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--accent2);
+    flex-shrink: 0;
+    display: none;
+  }
+  .case-item.has-result .result-dot { display: inline-block; }
+
+  .expand-hint { font-size: 10px; color: var(--text-muted); margin-top: 4px; opacity: 0.6; }
+
+  .saved-notice {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    background: var(--green);
+    color: #0d1a14;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 8px 14px;
+    border-radius: 6px;
+    opacity: 0;
+    transition: opacity 0.3s;
+    pointer-events: none;
+  }
+  .saved-notice.show { opacity: 1; }
+
+  footer {
+    max-width: 980px;
+    margin: 32px auto 0;
+    padding-top: 20px;
+    border-top: 1px solid var(--border);
+    font-size: 11px;
+    color: var(--text-muted);
+    line-height: 1.7;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-top">
+    <div>
+      <div class="logo">VADER + POISED · escopo crítico</div>
+      <h1>Dealership After Sales API <span>/ Checklist de validação dos testes</span></h1>
+    </div>
+    <div class="progress-block">
+      <div class="progress-count" id="prog-count">0/28</div>
+      <div class="progress-label">casos validados</div>
+    </div>
+  </div>
+
+  <div class="progress-bar-wrap"><div class="progress-bar-fill" id="prog-bar"></div></div>
+
+  <div class="stats-wrap">
+    <div class="stats-row"><span class="stats-title">VADER</span><span id="stats-vader" style="display:flex;gap:10px;flex-wrap:wrap"></span></div>
+    <div class="stats-row"><span class="stats-title">POISED</span><span id="stats-poised" style="display:flex;gap:10px;flex-wrap:wrap"></span></div>
+  </div>
+
+  <div class="controls">
+    <button class="btn" onclick="expandAll()">Expandir tudo</button>
+    <button class="btn" onclick="collapseAll()">Recolher tudo</button>
+    <button class="btn primary" onclick="exportarCsv()">Exportar evidências</button>
+    <button class="btn danger" onclick="confirmReset()">Zerar progresso</button>
+    <div class="filter-group">
+      <button class="filter-btn active" onclick="setFilter('all', this)">Todos</button>
+      <button class="filter-btn" onclick="setFilter('pending', this)">Pendentes</button>
+      <button class="filter-btn" onclick="setFilter('done', this)">Feitos</button>
+      <button class="filter-btn" onclick="setFilter('blocked', this)">Bloqueados</button>
+    </div>
+  </div>
+</header>
+
+<main class="main" id="main"></main>
+
+<footer>
+  Casos derivados da matriz crítica unificada (matriz_critica_unificada_dealership_after_sales.csv), gerada a partir da especificação OFICINA_API_DOC.yml.
+  Heurísticas VADER (Stuart Ashman) e POISED (Juliano Niero Moreno). Suíte automatizada em Mocha, Supertest e Chai.
+  O progresso e as observações ficam salvos apenas neste navegador.
+</footer>
+
+<div class="saved-notice" id="saved-notice">Salvo</div>
+
+<script id="dados" type="application/json">
+[
+{"id":"CRIT-01","arquivo":"test/seguranca.test.js","endpoint":"Todos exceto /auth/login","metodo":"OTHER","vader":"A","poised":"S","titulo":"Ausência do header Authorization nos sete endpoints protegidos","descricao":"Verificar se o esquema global bearerAuth é efetivamente aplicado em cada operação.","acao":"Repetir cada uma das sete requisições protegidas sem o header Authorization.","dados":"Sem header Authorization","esperado":"401 em todos. Qualquer 200 é falha de severidade máxima. Lacuna: 401 documentado apenas em /auth/login.","pendencia":""},
+{"id":"CRIT-02","arquivo":"test/seguranca.test.js","endpoint":"/work-orders/{workOrderId} e /customers/{customerId}","metodo":"GET","vader":"A","poised":"S","titulo":"Acesso a recurso de outro cliente com token válido","descricao":"Verificar autorização horizontal, já que o contrato não define vínculo entre usuário autenticado e recurso consultado.","acao":"Autenticar com o usuário B e consultar workOrderId e customerId pertencentes ao usuário A.","dados":"Token do usuário B + recursos do usuário A","esperado":"403 ou 404. Um 200 expõe CPF, email, phone e valores financeiros de terceiros.","pendencia":"Requer usuário secundário e massa de outro cliente no .env"},
+{"id":"CRIT-03","arquivo":"test/seguranca.test.js","endpoint":"/work-orders/{workOrderId}","metodo":"GET","vader":"A","poised":"S","titulo":"Token expirado e token com assinatura adulterada","descricao":"Verificar validação do ciclo de vida e da integridade do JWT emitido pelo login.","acao":"Repetir a consulta com token vencido e, em seguida, com um caractere da assinatura alterado.","dados":"Bearer token expirado | Bearer assinatura adulterada","esperado":"401 nos dois casos, com corpo ProblemDetails.","pendencia":"O cenário de token expirado exige TOKEN_EXPIRADO no .env"},
+{"id":"CRIT-04","arquivo":"test/workOrders.consulta.test.js","endpoint":"/work-orders/{workOrderId}","metodo":"PUT","vader":"V","poised":"","titulo":"Verbos de alteração ausentes no ciclo de vida da OS","descricao":"Verificar se existe operação de alteração não documentada, já que o contrato descreve work order lifecycle sem nenhum verbo de escrita.","acao":"Enviar PUT e depois PATCH alterando status e financialSummary.","dados":"status FINISHED, totalAmount 0","esperado":"405. Um 200 ou 204 revela endpoint oculto capaz de alterar status e valores sem contrato.","pendencia":""},
+{"id":"CRIT-05","arquivo":"test/workOrders.consulta.test.js","endpoint":"/work-orders/{workOrderId}","metodo":"DELETE","vader":"V","poised":"","titulo":"DELETE não documentado em ordem de serviço","descricao":"Verificar se um verbo destrutivo não documentado é recusado no recurso que concentra valor financeiro.","acao":"Enviar DELETE com token e X-Correlation-Id válidos.","dados":"N/A","esperado":"405. Um 200 ou 204 indica exclusão de OS faturável por operação não documentada.","pendencia":""},
+{"id":"CRIT-06","arquivo":"test/customers.test.js","endpoint":"/customers/{customerId}","metodo":"DELETE","vader":"V","poised":"","titulo":"Verbos de escrita em recurso de integração","descricao":"Verificar se o recurso de cliente, documentado apenas como leitura, recusa verbos de escrita.","acao":"Enviar DELETE e depois PUT no recurso de cliente.","dados":"fullName alterado","esperado":"405. Escrita aceita altera dado pessoal vindo do Customer Service sem contrato.","pendencia":""},
+{"id":"CRIT-07","arquivo":"test/auth.test.js","endpoint":"/auth/login","metodo":"GET","vader":"V","poised":"","titulo":"GET no endpoint de autenticação","descricao":"Verificar se o único endpoint público aceita apenas POST, evitando credencial em query string.","acao":"Enviar GET /auth/login com username e password na query.","dados":"username e password em query string","esperado":"405. Um 200 significa credencial gravada em log de servidor, proxy e histórico.","pendencia":""},
+{"id":"CRIT-08","arquivo":"test/auth.test.js","endpoint":"/auth/login","metodo":"POST","vader":"A","poised":"","titulo":"Endpoint público sem proteção contra tentativas repetidas","descricao":"Verificar se o único endpoint com security vazio possui bloqueio ou atraso progressivo após falhas sucessivas.","acao":"Enviar 20 requisições em sequência com senha incorreta para o mesmo usuário.","dados":"20 tentativas com senha inválida","esperado":"Bloqueio temporário, atraso progressivo ou 429. Resposta 401 ilimitada expõe a força bruta.","pendencia":"Pode bloquear a conta. Só executa com EXECUTAR_FORCA_BRUTA=true"},
+{"id":"CRIT-09","arquivo":"test/seguranca.test.js","endpoint":"/auth/login e /work-orders","metodo":"POST","vader":"","poised":"S","titulo":"Vazamento de informação em mensagens de erro","descricao":"Verificar se o campo detail do ProblemDetails expõe detalhes internos que sustentem um ataque.","acao":"Comparar o erro de usuário inexistente com o de senha incorreta e enviar caractere de injeção no filtro status.","dados":"usuário inexistente | senha incorreta | status com aspas e OR 1=1","esperado":"Mensagem genérica idêntica nos dois casos. Nenhum stack trace, nome de tabela ou query no corpo.","pendencia":""},
+{"id":"CRIT-10","arquivo":"test/customers.test.js","endpoint":"/customers/{customerId}","metodo":"GET","vader":"","poised":"D","titulo":"Sanitização de dado pessoal e proteção em trânsito","descricao":"Verificar se apenas o dado estritamente necessário trafega, conforme a frente de sanitização da POISED.","acao":"Consultar o cliente, inspecionar documentNumber e confirmar que o ambiente usa HTTPS.","dados":"documentNumber completo","esperado":"Definição explícita do time sobre mascaramento do CPF. Todo tráfego sobre HTTPS.","pendencia":"Depende de decisão do time. Ative com CPF_DEVE_SER_MASCARADO=true"},
+{"id":"CRIT-11","arquivo":"test/workOrders.consulta.test.js","endpoint":"/work-orders/{workOrderId}","metodo":"GET","vader":"","poised":"O","titulo":"Consistência do financialSummary","descricao":"Verificar se o total faturado corresponde à soma dos componentes financeiros retornados.","acao":"Consultar a OS e recalcular totalAmount a partir dos demais campos.","dados":"laborAmount + partsAmount + taxAmount - discountAmount","esperado":"No exemplo do contrato: 180,00 + 1240,90 + 150,00 = 1570,90. Divergência é erro de faturamento.","pendencia":""},
+{"id":"CRIT-12","arquivo":"test/workOrders.consulta.test.js","endpoint":"/work-orders/{workOrderId}","metodo":"GET","vader":"","poised":"O","titulo":"Consistência item a item de services e parts","descricao":"Verificar se totalPrice de cada item equivale a quantity multiplicado por unitPrice, e se os itens somam os totais.","acao":"Validar cada item dos arrays services e parts, e comparar as somas com laborAmount e partsAmount.","dados":"1 x 180,00 | 2 x 620,45","esperado":"totalPrice coerente em todos os itens. Atenção ao arredondamento com quantidade fracionada.","pendencia":""},
+{"id":"CRIT-13","arquivo":"test/workOrders.criacao.test.js","endpoint":"/work-orders","metodo":"POST","vader":"D","poised":"","titulo":"Campos não previstos no contrato enviados no body","descricao":"Verificar se a API aceita e persiste campos fora do schema, permitindo definir dados calculados pelo servidor.","acao":"Criar OS com body válido acrescido de workOrderId, status e financialSummary, e conferir a OS criada.","dados":"workOrderId 1, status INVOICED, totalAmount 0","esperado":"Campos extras ignorados ou 400. Refletir esses valores permitiria zerar uma OS.","pendencia":""},
+{"id":"CRIT-14","arquivo":"test/workOrders.criacao.test.js","endpoint":"/work-orders","metodo":"POST","vader":"E","poised":"","titulo":"Idempotência na criação da ordem de serviço","descricao":"Verificar efeito colateral de reenvio, cenário comum em falha de rede ou duplo clique do consultor.","acao":"Enviar duas vezes a mesma requisição, com o mesmo body e o mesmo X-Correlation-Id.","dados":"mesmo payload enviado duas vezes","esperado":"409 na segunda chamada ou a mesma OS. Duas OS faturáveis é duplicidade de cobrança.","pendencia":""},
+{"id":"CRIT-15","arquivo":"test/workOrders.criacao.test.js","endpoint":"/work-orders","metodo":"POST","vader":"D","poised":"E","titulo":"Campos obrigatórios ausentes na criação da OS","descricao":"Verificar se os três campos required do CreateWorkOrderRequest são realmente validados.","acao":"Enviar três requisições, omitindo customerId, vehicleId e complaint, um por vez.","dados":"um campo obrigatório ausente por requisição","esperado":"400 com ProblemDetails identificando o campo. Lacuna: a operação documenta apenas 201.","pendencia":""},
+{"id":"CRIT-16","arquivo":"test/workOrders.criacao.test.js","endpoint":"/work-orders","metodo":"POST","vader":"D","poised":"","titulo":"Tipos e valores fora do esperado na criação da OS","descricao":"Verificar validação de tipo e de borda nos campos que não possuem mínimo, máximo nem pattern declarados.","acao":"Enviar vehicleId como texto, odometerReading negativo e warrantyClaim como string.","dados":"vehicleId texto, odometerReading -50, warrantyClaim sim","esperado":"400. vehicleId é integer e warrantyClaim é boolean no schema.","pendencia":""},
+{"id":"CRIT-17","arquivo":"test/workOrders.criacao.test.js","endpoint":"/work-orders","metodo":"POST","vader":"E","poised":"E","titulo":"JSON malformado na criação da OS","descricao":"Verificar se payload corrompido é tratado como erro de cliente e não como exceção interna.","acao":"Enviar POST com JSON sintaticamente inválido, com chave não fechada.","dados":"JSON truncado","esperado":"400 com ProblemDetails. Nunca 500 nem stack trace no campo detail.","pendencia":""},
+{"id":"CRIT-18","arquivo":"test/workOrders.consulta.test.js","endpoint":"/work-orders/{workOrderId}","metodo":"GET","vader":"D","poised":"P","titulo":"Header obrigatório X-Correlation-Id ausente e fora do formato","descricao":"Verificar se o header de rastreabilidade, obrigatório em sete endpoints, é validado quanto à presença e ao formato uuid.","acao":"Consultar sem o header e depois com valor que não é uuid.","dados":"sem header | valor abc123","esperado":"400 nos dois casos. O componente declara required true e format uuid.","pendencia":""},
+{"id":"CRIT-19","arquivo":"test/workOrders.consulta.test.js","endpoint":"/work-orders/{workOrderId}","metodo":"GET","vader":"","poised":"P","titulo":"workOrderId com tipo incorreto e valor negativo","descricao":"Verificar tratamento do parâmetro de path declarado como integer.","acao":"Consultar com valor textual, negativo e zero.","dados":"abc | -1 | 0","esperado":"400 para tipo inválido e 400 ou 404 para os demais. Jamais 500.","pendencia":""},
+{"id":"CRIT-20","arquivo":"test/workOrders.consulta.test.js","endpoint":"/work-orders","metodo":"GET","vader":"","poised":"P","titulo":"Parâmetro size sem limite máximo e com valor negativo","descricao":"Verificar valores de borda do parâmetro de paginação, que não possui mínimo nem máximo declarados.","acao":"Buscar com size muito alto, negativo e zero.","dados":"size 100000 | -1 | 0","esperado":"Teto máximo aplicado e valores inválidos rejeitados com 400. Risco de indisponibilidade em uma única chamada.","pendencia":""},
+{"id":"CRIT-21","arquivo":"test/workOrders.criacao.test.js","endpoint":"/work-orders","metodo":"POST","vader":"","poised":"I","titulo":"Content-Type não suportado","descricao":"Verificar conformidade com o único formato de mídia declarado no contrato.","acao":"Criar OS enviando Content-Type application/xml e corpo XML equivalente.","dados":"Content-Type application/xml","esperado":"415. O requestBody declara apenas application/json.","pendencia":""},
+{"id":"CRIT-22","arquivo":"test/workOrders.consulta.test.js","endpoint":"/work-orders/{workOrderId} e /customers/{customerId}","metodo":"GET","vader":"E","poised":"","titulo":"Recurso inexistente nos dois endpoints com 404 documentado","descricao":"Verificar consistência do 404, único status de erro documentado nesses endpoints.","acao":"Consultar uma OS e um cliente inexistentes. Também coberto em test/customers.test.js.","dados":"workOrderId 999999999 | customerId inexistente","esperado":"404 com ProblemDetails completo e mesmo formato nos dois endpoints.","pendencia":""},
+{"id":"CRIT-23","arquivo":"test/workOrders.criacao.test.js","endpoint":"/work-orders","metodo":"POST","vader":"","poised":"I","titulo":"Vínculo inconsistente entre cliente e veículo","descricao":"Verificar se a API valida a coerência entre entidades vindas de origens diferentes antes de criar a OS.","acao":"Criar OS com customerId válido e vehicleId pertencente a outro cliente.","dados":"customerId do cliente A com vehicleId do cliente B","esperado":"400 ou 409. A OS não deve vincular veículo ao proprietário errado.","pendencia":"Requer veículo de outro cliente no .env"},
+{"id":"CRIT-24","arquivo":"test/customers.test.js","endpoint":"/customers/{customerId}","metodo":"GET","vader":"","poised":"I","titulo":"Indisponibilidade do Customer Service","descricao":"Verificar o comportamento da API quando o serviço externo do qual ela depende falha ou demora a responder.","acao":"Derrubar ou atrasar o Customer Service via mock ou proxy e consultar o cliente.","dados":"dependência offline | resposta acima de 30s","esperado":"502, 503 ou 504 em ProblemDetails, com timeout definido. Nunca 500 genérico nem requisição pendurada.","pendencia":"Requer mock ou proxy (WireMock, Mockoon, Toxiproxy)"},
+{"id":"CRIT-25","arquivo":"test/workOrders.consulta.test.js","endpoint":"/work-orders","metodo":"GET","vader":"","poised":"O","titulo":"Integridade da estrutura de paginação","descricao":"Verificar se os metadados de paginação refletem o conteúdo real retornado.","acao":"Percorrer as páginas variando page e comparar com totalElements e totalPages.","dados":"page 0 e 1 com size 5","esperado":"Metadados coerentes com o array content, sem registros duplicados ou perdidos entre páginas.","pendencia":""},
+{"id":"CRIT-26","arquivo":"test/zz-contrato.test.js","endpoint":"Todos os endpoints","metodo":"OTHER","vader":"R","poised":"","titulo":"Contrato do corpo de erro ProblemDetails","descricao":"Verificar se todo erro retorna o schema único de erro e se o campo status interno coincide com o status HTTP.","acao":"Consolidar as respostas de erro coletadas por todos os casos e validar o corpo, não apenas o status.","dados":"todas as respostas 4xx observadas","esperado":"Todas em ProblemDetails, com status igual ao HTTP e traceId preenchido.","pendencia":""},
+{"id":"CRIT-27","arquivo":"test/workOrders.consulta.test.js","endpoint":"/work-orders/{workOrderId}","metodo":"GET","vader":"R","poised":"","titulo":"Schema de sucesso sem campos obrigatórios e sem enum de status","descricao":"Verificar se a resposta entrega todos os campos que o exemplo promete e mapear os valores reais do campo status.","acao":"Consultar OS em diferentes momentos do fluxo e comparar com o schema WorkOrderDetails.","dados":"OS com e sem técnico, serviços e peças","esperado":"Todos os campos do exemplo presentes. Registrar cada valor de status encontrado. Lacuna: nenhum schema declara required.","pendencia":""},
+{"id":"CRIT-28","arquivo":"test/zz-contrato.test.js","endpoint":"Todos os endpoints","metodo":"OTHER","vader":"R","poised":"","titulo":"Inventário de status reais contra status documentados","descricao":"Comparar o conjunto de status efetivamente retornados com o que a especificação declara, produzindo o mapa de lacunas.","acao":"Executar por último. Confrontar cada status observado com as responses declaradas no OpenAPI.","dados":"documentado hoje: 200, 201, 400, 401 e 404","esperado":"Lacunas esperadas: 400, 401, 403, 405 e 415 ausentes, e 409 definido sem nenhuma referência.","pendencia":""}
+]
+</script>
+
+<script>
+const DATA = JSON.parse(document.getElementById('dados').textContent);
+const TOTAL = DATA.length;
+
+const STORAGE_KEY = 'crit_dealership_done';
+const RESULTS_KEY = 'crit_dealership_results';
+const VERDICT_KEY = 'crit_dealership_verdicts';
+
+const VADER_COLORS = { V:'#5b8dee', A:'#e8a85b', D:'#5bc8e8', E:'#e85b5b', R:'#5be888' };
+const VADER_LABELS = { V:'V Verbo', A:'A Auth', D:'D Dados', E:'E Erros', R:'R Respostas' };
+const POISED_COLORS = { P:'#a37cf0', O:'#c77cf0', I:'#5be8d4', S:'#e87ca8', E:'#e8975b', D:'#a8e87c' };
+const POISED_LABELS = { P:'P Parameter', O:'O Output', I:'I Interop', S:'S Security', E:'E Error', D:'D Data' };
+const VERDICTS = ['Passou', 'Falhou', 'Lacuna', 'Bloqueado'];
+
+function ler(chave, padrao) {
+  try { return JSON.parse(localStorage.getItem(chave) || padrao); }
+  catch (e) { return JSON.parse(padrao); }
+}
+function gravar(chave, valor) {
+  try { localStorage.setItem(chave, JSON.stringify(valor)); } catch (e) { /* modo privado */ }
+}
+
+let done = new Set(ler(STORAGE_KEY, '[]'));
+let results = ler(RESULTS_KEY, '{}');
+let verdicts = ler(VERDICT_KEY, '{}');
+let currentFilter = 'all';
+
+function aviso() {
+  const n = document.getElementById('saved-notice');
+  n.classList.add('show');
+  clearTimeout(n._t);
+  n._t = setTimeout(() => n.classList.remove('show'), 1200);
+}
+
+function escapeHtml(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function idSeguro(texto) { return texto.replace(/[^a-zA-Z0-9]/g, '_'); }
+
+function saveResult(id, textarea) {
+  const valor = textarea.value;
+  if (valor && valor.trim()) results[id] = valor; else delete results[id];
+  gravar(RESULTS_KEY, results);
+  textarea.closest('.case-item').classList.toggle('has-result', !!(valor && valor.trim()));
+  aviso();
+}
+
+function setVerdict(id, valor, botao) {
+  if (verdicts[id] === valor) delete verdicts[id]; else verdicts[id] = valor;
+  gravar(VERDICT_KEY, verdicts);
+  botao.parentElement.querySelectorAll('.verdict-btn').forEach((b) => {
+    b.className = 'verdict-btn' + (verdicts[id] === b.dataset.valor ? ' sel-' + b.dataset.valor.toLowerCase() : '');
+  });
+  aviso();
+}
+
+function toggleCase(id, el) {
+  if (done.has(id)) done.delete(id); else done.add(id);
+  el.classList.toggle('done', done.has(id));
+  gravar(STORAGE_KEY, [...done]);
+  aviso();
+  updateProgress();
+}
+
+function toggleDetails(el, e) {
+  if (e.target.closest('.case-check') || e.target.closest('.verdict-btn') || e.target.tagName === 'TEXTAREA') return;
+  el.classList.toggle('expanded');
+}
+
+function expandAll() { document.querySelectorAll('.file-section').forEach((e) => e.classList.add('open')); }
+function collapseAll() { document.querySelectorAll('.file-section').forEach((e) => e.classList.remove('open')); }
+
+function setFilter(f, btn) {
+  currentFilter = f;
+  document.querySelectorAll('.filter-btn').forEach((b) => b.classList.remove('active'));
+  btn.classList.add('active');
+  applyFilter(f);
+}
+
+function applyFilter(f) {
+  document.querySelectorAll('.case-item').forEach((el) => {
+    const id = el.dataset.id;
+    const isDone = done.has(id);
+    const isBlocked = el.dataset.blocked === '1';
+    let esconder = false;
+    if (f === 'done') esconder = !isDone;
+    else if (f === 'pending') esconder = isDone;
+    else if (f === 'blocked') esconder = !isBlocked;
+    el.classList.toggle('hidden', esconder);
+  });
+}
+
+function updateProgress() {
+  const count = done.size;
+  document.getElementById('prog-count').textContent = count + '/' + TOTAL;
+  document.getElementById('prog-bar').style.width = (count / TOTAL * 100).toFixed(1) + '%';
+
+  const montar = (campo, cores, rotulos, alvo) => {
+    const feitos = {}; const totais = {};
+    DATA.forEach((c) => {
+      const letra = c[campo];
+      if (!letra) return;
+      totais[letra] = (totais[letra] || 0) + 1;
+      if (done.has(c.id)) feitos[letra] = (feitos[letra] || 0) + 1;
+    });
+    document.getElementById(alvo).innerHTML = Object.keys(rotulos)
+      .filter((l) => totais[l])
+      .map((l) => `<span class="cat-stat"><span class="cat-dot" style="background:${cores[l]}"></span><span style="color:${cores[l]}">${rotulos[l]}</span><span>&nbsp;${feitos[l] || 0}/${totais[l]}</span></span>`)
+      .join('');
+  };
+
+  montar('vader', VADER_COLORS, VADER_LABELS, 'stats-vader');
+  montar('poised', POISED_COLORS, POISED_LABELS, 'stats-poised');
+
+  const arquivos = [...new Set(DATA.map((c) => c.arquivo))];
+  arquivos.forEach((arquivo) => {
+    const casos = DATA.filter((c) => c.arquivo === arquivo);
+    const feitos = casos.filter((c) => done.has(c.id)).length;
+    const el = document.getElementById('prog-' + idSeguro(arquivo));
+    if (el) el.textContent = feitos === casos.length ? 'Completo' : feitos + '/' + casos.length;
+  });
+
+  applyFilter(currentFilter);
+}
+
+function confirmReset() {
+  if (!confirm('Zerar todo o progresso, os veredictos e as observações registradas? Essa ação não pode ser desfeita.')) return;
+  done.clear(); results = {}; verdicts = {};
+  gravar(STORAGE_KEY, []); gravar(RESULTS_KEY, {}); gravar(VERDICT_KEY, {});
+  render();
+}
+
+function exportarCsv() {
+  const cabecalho = ['id', 'arquivo', 'endpoint', 'categoria_vader', 'categoria_poised', 'titulo', 'validado', 'veredicto', 'observado'];
+  const escapar = (v) => {
+    const texto = String(v == null ? '' : v);
+    return /[;"\n]/.test(texto) ? '"' + texto.replace(/"/g, '""') + '"' : texto;
+  };
+  const linhas = DATA.map((c) => [
+    c.id, c.arquivo, c.endpoint, c.vader, c.poised, c.titulo,
+    done.has(c.id) ? 'sim' : 'nao',
+    verdicts[c.id] || '',
+    results[c.id] || ''
+  ].map(escapar).join(';'));
+
+  const conteudo = '\uFEFF' + [cabecalho.join(';'), ...linhas].join('\r\n');
+  const blob = new Blob([conteudo], { type: 'text/csv;charset=utf-8;' });
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(blob);
+  link.download = 'evidencias_execucao_dealership.csv';
+  link.click();
+  URL.revokeObjectURL(link.href);
+}
+
+function render() {
+  const main = document.getElementById('main');
+  main.innerHTML = '';
+
+  const arquivos = [...new Set(DATA.map((c) => c.arquivo))];
+
+  arquivos.forEach((arquivo) => {
+    const casos = DATA.filter((c) => c.arquivo === arquivo);
+    const chave = idSeguro(arquivo);
+
+    const secao = document.createElement('div');
+    secao.className = 'file-section';
+    secao.innerHTML = `
+      <div class="file-header" onclick="this.parentElement.classList.toggle('open')">
+        <span class="file-path">${escapeHtml(arquivo)}</span>
+        <span class="file-count">${casos.length} casos</span>
+        <span class="file-progress" id="prog-${chave}">0/${casos.length}</span>
+        <span class="file-chevron">&#9654;</span>
+      </div>
+      <div class="file-body"></div>
+    `;
+
+    const corpo = secao.querySelector('.file-body');
+
+    casos.forEach((c) => {
+      const feito = done.has(c.id);
+      const temResultado = !!(results[c.id] && results[c.id].trim());
+      const bloqueado = !!c.pendencia;
+
+      const item = document.createElement('div');
+      item.className = 'case-item' + (feito ? ' done' : '') + (temResultado ? ' has-result' : '');
+      item.dataset.id = c.id;
+      item.dataset.blocked = bloqueado ? '1' : '0';
+
+      const badgeVader = c.vader ? `<span class="heur-badge vader-${c.vader}" title="VADER">${c.vader}</span>` : '';
+      const badgePoised = c.poised ? `<span class="heur-badge poised-${c.poised}" title="POISED">${c.poised}</span>` : '';
+      const badgePend = bloqueado ? '<span class="pend-badge">bloqueado</span>' : '';
+      const linhaPend = bloqueado
+        ? `<div class="detail-row"><span class="detail-label">Pendência</span><span class="detail-value warn">${escapeHtml(c.pendencia)}</span></div>`
+        : '';
+
+      const botoes = VERDICTS.map((v) => {
+        const sel = verdicts[c.id] === v ? ' sel-' + v.toLowerCase() : '';
+        return `<button class="verdict-btn${sel}" data-valor="${v}" onclick="event.stopPropagation(); setVerdict('${c.id}', '${v}', this)">${v}</button>`;
+      }).join('');
+
+      item.innerHTML = `
+        <div class="case-check" onclick="event.stopPropagation(); toggleCase('${c.id}', this.closest('.case-item'))">
+          <span class="case-check-tick">&#10003;</span>
+        </div>
+        <div class="case-content">
+          <div class="case-top">
+            <span class="case-id">${c.id}</span>
+            <span class="method-badge method-${c.metodo}">${c.metodo === 'OTHER' ? 'VÁRIOS' : c.metodo}</span>
+            ${badgeVader}${badgePoised}${badgePend}
+            <span class="result-dot" title="Observação registrada"></span>
+            <span class="case-title">${escapeHtml(c.titulo)}</span>
+          </div>
+          <div class="case-details">
+            <div class="detail-row"><span class="detail-label">Endpoint</span><span class="detail-value"><code>${escapeHtml(c.endpoint)}</code></span></div>
+            <div class="detail-row"><span class="detail-label">Descrição</span><span class="detail-value">${escapeHtml(c.descricao)}</span></div>
+            <div class="detail-row"><span class="detail-label">Ação</span><span class="detail-value">${escapeHtml(c.acao)}</span></div>
+            <div class="detail-row"><span class="detail-label">Dados</span><span class="detail-value"><code>${escapeHtml(c.dados)}</code></span></div>
+            <div class="detail-row"><span class="detail-label">Esperado</span><span class="detail-value">${escapeHtml(c.esperado)}</span></div>
+            ${linhaPend}
+            <div class="detail-row"><span class="detail-label">Comando</span><span class="detail-value"><code>npx mocha --grep "${c.id}"</code></span></div>
+            <div class="detail-row"><span class="detail-label">Veredicto</span><span class="detail-value"><span class="verdict-group">${botoes}</span></span></div>
+            <div class="detail-row"><span class="detail-label">Obtido</span><span class="detail-value"><textarea class="result-input" placeholder="Registre o status e o corpo observados na execução deste caso..." onclick="event.stopPropagation()" oninput="saveResult('${c.id}', this)">${escapeHtml(results[c.id] || '')}</textarea></span></div>
+          </div>
+          <div class="expand-hint">Clique para ver detalhes</div>
+        </div>
+      `;
+
+      item.addEventListener('click', (e) => toggleDetails(item, e));
+      corpo.appendChild(item);
+    });
+
+    main.appendChild(secao);
+  });
+
+  updateProgress();
+}
+
+render();
+</script>
+</body>
+</html>
