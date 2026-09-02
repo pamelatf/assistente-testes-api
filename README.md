@@ -27,7 +27,7 @@ Este repositório contém tudo o que é necessário para recriar o assistente na
 
 <!-- Substitua a linha abaixo pelo link do vídeo quando ele estiver publicado. -->
 
-**Em breve.** O vídeo explicando o uso do assistente será publicado no YouTube e o link entrará aqui.
+https://youtu.be/ucF1_do3OoA?is=Qh5w1jWbd5_Nw0kQ
 
 ---
 
